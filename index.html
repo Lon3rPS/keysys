@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KARMA // Key System & Admin</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --panel: rgba(16, 16, 20, 0.82);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --gold: #F5C400;
+      --gold-dim: rgba(245, 196, 0, 0.22);
+      --text: #f4f4f6;
+      --muted: #9b9ba6;
+      --border: rgba(245, 196, 0, 0.24);
+      --danger: #ff4d4f;
+      --ok: #2ecc71;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(245, 196, 0, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 85%, rgba(245, 196, 0, 0.09), transparent 40%),
+        var(--bg);
+      padding: 24px 14px 48px;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 14px var(--gold);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .brand span {
+      color: var(--gold);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      transition: 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      background: var(--gold);
+      color: #000;
+      border-color: var(--gold);
+    }
+
+    button.primary:hover {
+      filter: brightness(1.06);
+    }
+
+    button.danger {
+      border-color: rgba(255, 77, 79, 0.5);
+      color: #ff8587;
+    }
+
+    button.tab-active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .card {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--gold);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+      margin: 0 0 14px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    input {
+      flex: 1 1 200px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+    }
+
+    .key-box {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(245, 196, 0, 0.1);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 12px;
+    }
+
+    .key-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 1px;
+      word-break: break-all;
+    }
+
+    .status-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      white-space: pre-wrap;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat .num {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .stat .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    th {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge"></div>
+        <h1>KARMA <span>//</span> LICENSE GATE</h1>
+      </div>
+      <div class="tabs">
+        <button id="tabGetKey" class="tab-active" onclick="switchTab('key')">Get Key (LootLabs)</button>
+        <button id="tabAdmin" onclick="switchTab('admin')">Admin Panel</button>
+      </div>
+    </div>
+
+    <!-- USER KEY FLOW -->
+    <section id="viewKey">
+      <div class="card">
+        <h2>Получение ключа (24 часа)</h2>
+        <p class="muted">
+          1) Создай сессию и открой LootLabs. 2) После завершения шага на LootLabs подтверди сессию и забери ключ формата <code>LPS-XXXX-XXXX-XXXX</code>.
+        </p>
+
+        <div class="row">
+          <input id="apiUrlInput" type="text" value="https://karma-key-api.5lorehub5.workers.dev" placeholder="API URL" />
+          <input id="lootlabsUrlInput" type="text" value="" placeholder="Вставь сюда ссылку на свой LootLabs (опционально)" />
+        </div>
+
+        <div class="row">
+          <button class="primary" onclick="startLootSession()">1. Старт сессии + LootLabs</button>
+          <button id="openLootBtn" onclick="openLootLink()" disabled>Открыть LootLabs</button>
+          <button onclick="claimKeyFromSession()">2. Забрать ключ</button>
+        </div>
+
+        <div class="row">
+          <input id="sessionIdInput" type="text" placeholder="sessionId (подставится автоматически)" />
+          <input id="proofTokenInput" type="text" placeholder="proofToken (если передан с редиректа/коллбэка)" />
+        </div>
+
+        <div id="keyResultBox" class="key-box">
+          <span id="generatedKeyText" class="key-code"></span>
+          <button class="primary" onclick="copyGeneratedKey()">Копировать</button>
+        </div>
+
+        <div id="userStatus" class="status-line">Готово к работе.</div>
+      </div>
+    </section>
+
+    <!-- ADMIN PANEL -->
+    <section id="viewAdmin" class="hidden">
+      <div class="card">
+        <h2>Авторизация администратора</h2>
+        <p class="muted">Токен хранится только в текущей сессии браузера и отправляется в заголовке <code>Authorization: Bearer ...</code>.</p>
+        <div class="row">
+          <input id="adminTokenInput" type="password" placeholder="Введи ADMIN_TOKEN" />
+          <button class="primary" onclick="loadAdminData()">Войти и обновить</button>
+        </div>
+        <div id="adminStatus" class="status-line">Ожидание токена.</div>
+      </div>
+
+      <div id="adminPanelBody" class="hidden">
+        <div class="card">
+          <h2>Статистика и генерация ключей</h2>
+          <div class="stats" id="statsGrid"></div>
+          <div class="row">
+            <input id="genCountInput" type="number" min="1" max="50" value="1" placeholder="Кол-во (1-50)" />
+            <input id="genNoteInput" type="text" value="LootLabs / VIP" placeholder="Заметка (note)" />
+            <button class="primary" onclick="createAdminKeys()">Создать ключи</button>
+          </div>
+          <div class="row">
+            <input id="searchQueryInput" type="text" placeholder="Поиск по ключу или deviceId..." />
+            <button onclick="loadAdminData()">Найти</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Ключи в базе</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ключ</th>
+                  <th>Статус</th>
+                  <th>Device ID</th>
+                  <th>Заметка</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody id="keysTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const LS_LOOT_URL = "karma_lootlabs_url";
+    const LS_SESSION_ID = "karma_session_id";
+    document.getElementById("lootlabsUrlInput").value = localStorage.getItem(LS_LOOT_URL) || "";
+
+    // Если пользователь вернулся с редиректа ?sessionId=...&proofToken=...
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("sessionId")) {
+      document.getElementById("sessionIdInput").value = params.get("sessionId");
+    } else if (localStorage.getItem(LS_SESSION_ID)) {
+      document.getElementById("sessionIdInput").value = localStorage.getItem(LS_SESSION_ID);
+    }
+    if (params.get("proofToken")) {
+      document.getElementById("proofTokenInput").value = params.get("proofToken");
+    }
+
+    function getApiBase() {
+      return document.getElementById("apiUrlInput").value.trim().replace(/\/+$/, "");
+    }
+
+    function switchTab(tab) {
+      const isKey = tab === "key";
+      document.getElementById("viewKey").classList.toggle("hidden", !isKey);
+      document.getElementById("viewAdmin").classList.toggle("hidden", isKey);
+      document.getElementById("tabGetKey").classList.toggle("tab-active", isKey);
+      document.getElementById("tabAdmin").classList.toggle("tab-active", !isKey);
+      if (!isKey && document.getElementById("adminTokenInput").value.trim()) {
+        loadAdminData();
+      }
+    }
+
+    function setUserStatus(msg) {
+      document.getElementById("userStatus").textContent = msg;
+    }
+
+    function setAdminStatus(msg) {
+      document.getElementById("adminStatus").textContent = msg;
+    }
+
+    function buildLootUrl(sessionId) {
+      const raw = document.getElementById("lootlabsUrlInput").value.trim();
+      localStorage.setItem(LS_LOOT_URL, raw);
+      if (!raw) return "";
+      const sep = raw.includes("?") ? "&" : "?";
+      return `${raw}${sep}sessionId=${encodeURIComponent(sessionId)}`;
+    }
+
+    function openLootLink() {
+      const sid = document.getElementById("sessionIdInput").value.trim();
+      const target = buildLootUrl(sid);
+      if (!target) {
+        setUserStatus("Укажи ссылку на LootLabs в поле выше.");
+        return;
+      }
+      window.open(target, "_blank", "noopener,noreferrer");
+    }
+
+    async function startLootSession() {
+      try {
+        setUserStatus("Создаём сессию...");
+        const res = await fetch(`${getApiBase()}/session/start`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider: "lootlabs" })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          setUserStatus(`Ошибка старта сессии: ${data.error || res.status}`);
+          return;
+        }
+        document.getElementById("sessionIdInput").value = data.sessionId;
+        localStorage.setItem(LS_SESSION_ID, data.sessionId);
+        document.getElementById("openLootBtn").disabled = false;
+
+        const lootUrl = buildLootUrl(data.sessionId);
+        if (lootUrl) {
+          window.open(lootUrl, "_blank", "noopener,noreferrer");
+          setUserStatus(`Сессия создана (${data.sessionId}). LootLabs открыт в новой вкладке.`);
+        } else {
+          setUserStatus(`Сессия создана (${data.sessionId}). Вставь ссылку на LootLabs или нажми «Забрать ключ» после прохождения.`);
+        }
+      } catch (e) {
+        setUserStatus(`Сетевая ошибка: ${e.message}`);
+      }
+    }
+
+    async function claimKeyFromSession() {
+      const sessionId = document.getElementById("sessionIdInput").value.trim();
+      const proofToken = document.getElementById("proofTokenInput").value.trim();
+      if (!sessionId) {
+        setUserStatus("Сначала запусти сессию (шаг 1).");
+        return;
+      }
+      try {
+        setUserStatus("Проверяем сессию и выдаём ключ...");
+        const res = await fetch(`${getApiBase()}/key/create`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId, proofToken })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          setUserStatus(`Не удалось получить ключ: ${data.error || res.status}`);
+          return;
+        }
+        document.getElementById("generatedKeyText").textContent = data.key;
+        document.getElementById("keyResultBox").style.display = "flex";
+        setUserStatus(`Ключ получен (${data.status}). Действует 24 часа с момента активации в скрипте.`);
+      } catch (e) {
+        setUserStatus(`Сетевая ошибка: ${e.message}`);
+      }
+    }
+
+    function copyGeneratedKey() {
+      const code = document.getElementById("generatedKeyText").textContent.trim();
+      if (!code) return;
+      navigator.clipboard.writeText(code);
+      setUserStatus(`Ключ ${code} скопирован в буфер обмена.`);
+    }
+
+    function adminHeaders() {
+      const token = document.getElementById("adminTokenInput").value.trim();
+      return {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      };
+    }
+
+    async function loadAdminData() {
+      const token = document.getElementById("adminTokenInput").value.trim();
+      if (!token) {
+        setAdminStatus("Введи ADMIN_TOKEN.");
+        return;
+      }
+      const q = encodeURIComponent(document.getElementById("searchQueryInput").value.trim());
+      try {
+        setAdminStatus("Загружаем данные из D1...");
+        const res = await fetch(`${getApiBase()}/admin/keys?q=${q}`, {
+          headers: adminHeaders()
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          setAdminStatus(`Ошибка доступа/запроса: ${data.error || res.status}`);
+          return;
+        }
+        document.getElementById("adminPanelBody").classList.remove("hidden");
+        renderStats(data.stats || {});
+        renderKeysTable(data.keys || []);
+        setAdminStatus(`Загружено ключей: ${(data.keys || []).length}`);
+      } catch (e) {
+        setAdminStatus(`Сетевая ошибка: ${e.message}`);
+      }
+    }
+
+    function renderStats(s) {
+      const items = [
+        ["Total", s.total ?? 0],
+        ["New", s.newKeys ?? 0],
+        ["Active", s.active ?? 0],
+        ["Expired", s.expired ?? 0],
+        ["Banned", s.banned ?? 0]
+      ];
+      document.getElementById("statsGrid").innerHTML = items.map(([lbl, num]) => `
+        <div class="stat">
+          <div class="num">${num}</div>
+          <div class="lbl">${lbl}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderKeysTable(keys) {
+      document.getElementById("keysTableBody").innerHTML = keys.map(k => {
+        const isBanned = k.status === "Banned";
+        return `
+          <tr>
+            <td><code>${k.key}</code></td>
+            <td>${k.status}</td>
+            <td><code>${k.deviceId || "-"}</code></td>
+            <td>${k.note || ""}</td>
+            <td>
+              <button onclick="resetDevice('${k.key}')">Reset HWID</button>
+              <button class="danger" onclick="toggleBan('${k.key}', ${!isBanned})">${isBanned ? "Unban" : "Ban"}</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function createAdminKeys() {
+      const count = Number(document.getElementById("genCountInput").value) || 1;
+      const note = document.getElementById("genNoteInput").value.trim() || "Manual admin";
+      try {
+        const res = await fetch(`${getApiBase()}/key/create`, {
+          method: "POST",
+          headers: adminHeaders(),
+          body: JSON.stringify({ count, note })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          setAdminStatus(`Ошибка создания: ${data.error || res.status}`);
+          return;
+        }
+        setAdminStatus(`Создано ключей: ${(data.keys || []).join(", ")}`);
+        await loadAdminData();
+      } catch (e) {
+        setAdminStatus(`Сетевая ошибка: ${e.message}`);
+      }
+    }
+
+    async function toggleBan(key, ban) {
+      try {
+        const res = await fetch(`${getApiBase()}/admin/ban`, {
+          method: "POST",
+          headers: adminHeaders(),
+          body: JSON.stringify({ key, ban })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          setAdminStatus(`Ошибка бан-статуса: ${data.error || res.status}`);
+          return;
+        }
+        await loadAdminData();
+      } catch (e) {
+        setAdminStatus(`Сетевая ошибка: ${e.message}`);
+      }
+    }
+
+    async function resetDevice(key) {
+      try {
+        const res = await fetch(`${getApiBase()}/admin/reset-device`, {
+          method: "POST",
+          headers: adminHeaders(),
+          body: JSON.stringify({ key })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          setAdminStatus(`Ошибка сброса устройства: ${data.error || res.status}`);
+          return;
+        }
+        setAdminStatus(`Привязка устройства сброшена для ${key}`);
+        await loadAdminData();
+      } catch (e) {
+        setAdminStatus(`Сетевая ошибка: ${e.message}`);
+      }
+    }
+  </script>
+</body>
+</html>
